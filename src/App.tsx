@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LangProvider, SessionProvider, StoreProvider, useSession, useLang } from './state/store';
 import Header from './components/Header';
 import LoginPage from './pages/LoginPage';
 import CustomerPage from './pages/CustomerPage';
 import StaffPage from './pages/StaffPage';
 import DispatcherPage from './pages/DispatcherPage';
+import ShiftApp from './shift/ShiftApp';
 
 function FooterNote() {
   const { t } = useLang();
@@ -39,14 +40,32 @@ function Shell() {
   );
 }
 
+/**
+ * 顶层路由：`#/shift...` 进入同车轮班交接模块（自带 API 状态与司机/台员会话）；
+ * 其余路径保持原有顾客核对 / 站员 / 调度单页状态机不变。
+ */
+function RouteSwitch() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  const isShift = hash.replace(/^#/, '').startsWith('/shift');
+  if (isShift) return <ShiftApp />;
+  return (
+    <SessionProvider>
+      <StoreProvider>
+        <Shell />
+      </StoreProvider>
+    </SessionProvider>
+  );
+}
+
 export default function App() {
   return (
     <LangProvider>
-      <SessionProvider>
-        <StoreProvider>
-          <Shell />
-        </StoreProvider>
-      </SessionProvider>
+      <RouteSwitch />
     </LangProvider>
   );
 }

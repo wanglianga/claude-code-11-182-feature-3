@@ -93,3 +93,8 @@ temp/
 *recording*.webm
 *recording*.mp4
 *trace*.jsonl
+
+# 轮班模块运行时 JSON 状态（E2E/本地运行生成）
+data/
+!src/data/
+!src/data/**

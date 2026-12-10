@@ -18,6 +18,7 @@ ENV NODE_ENV=production \
     PORT=8080 \
     HOST=0.0.0.0
 COPY server.mjs ./
+COPY server/ ./server/
 COPY --from=build /app/dist ./dist
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=4s --start-period=5s --retries=3 \

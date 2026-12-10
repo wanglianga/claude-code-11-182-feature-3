@@ -11,6 +11,7 @@ import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import { shiftApiHandler } from './server/shift-api.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, 'dist');
@@ -66,6 +67,12 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/health') {
       sendJson(res, 200, { ok: true, service: 'shared-station-workbench', ts: Date.now() });
       return;
+    }
+
+    // 同车轮班交接模块的共享状态 API（零依赖 JSON 存储，见 server/shift-api.mjs）
+    if (pathname.startsWith('/api/shift/')) {
+      const handled = await shiftApiHandler(req, res);
+      if (handled) return;
     }
 
     // 防目录穿越：解析后必须仍在 DIST 内
